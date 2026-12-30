@@ -9,15 +9,7 @@ set(CMAKE_AUTOUIC ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets OpenGLWidgets Network Svg Concurrent Xml LinguistTools)
 
-# libmpv: prefer pkg-config, fall back to plain find_library.
-find_package(PkgConfig)
-if(PkgConfig_FOUND)
-    pkg_check_modules(MPV IMPORTED_TARGET mpv)
-endif()
-if(NOT MPV_FOUND)
-    find_library(MPV_LIBRARY mpv REQUIRED)
-    find_path(MPV_INCLUDE_DIR mpv/client.h REQUIRED)
-endif()
+find_package(PkgConfig REQUIRED)
 # hunspell (spell checking) and libcrypto (AES-GCM for stored secrets).
 pkg_check_modules(HUNSPELL REQUIRED IMPORTED_TARGET hunspell)
 pkg_check_modules(CRYPTO REQUIRED IMPORTED_TARGET libcrypto)
@@ -34,6 +26,12 @@ target_link_libraries(jubler-core PUBLIC Qt6::Core Qt6::Gui Qt6::Network Qt6::Xm
 # --- Application ------------------------------------------------------------
 option(JUBLER_BUILD_APP "Build the GUI application" ON)
 if(JUBLER_BUILD_APP)
+# libmpv (only the application uses it): prefer pkg-config, fall back to plain find_library.
+pkg_check_modules(MPV IMPORTED_TARGET mpv)
+if(NOT MPV_FOUND)
+    find_library(MPV_LIBRARY mpv REQUIRED)
+    find_path(MPV_INCLUDE_DIR mpv/client.h REQUIRED)
+endif()
 file(GLOB_RECURSE JUBLER_APP_SOURCES CONFIGURE_DEPENDS src/app/*.cpp)
 add_executable(jubler-qt ${JUBLER_APP_SOURCES} resources/jubler.qrc)
 # The version is the latest "v<version>" tag (as the Gradle build did). A build
